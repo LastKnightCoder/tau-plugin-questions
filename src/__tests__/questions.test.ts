@@ -2,8 +2,24 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { PluginEntityRef } from "@tau/plugins";
 import { compositionOf, EVENTS, parseCapture, readEvent } from "../data/model";
 import { createQuestionData, type QuestionData } from "../data/questions";
-import { registerQuestionSchema } from "../data/schema";
+import { registerQuestionSchema, migrateQuestionValue } from "../data/schema";
 import { createMemoryStore } from "./memory-store";
+
+it("旧问题与轨迹迁移保留未知字段，未知版本和失真整数显式拒绝", () => {
+  const input = {
+    id: "old",
+    raw: '{"questionId":"7","projections":[{"kind":"card","id":"8"}],"unknown":{"keep":true}}',
+    version: 0,
+    revision: "original",
+  };
+  expect(migrateQuestionValue(input).value).toEqual({
+    questionId: "7",
+    projections: [{ kind: "card", id: "8" }],
+    unknown: { keep: true },
+  });
+  expect(() => migrateQuestionValue({ ...input, version: 2 })).toThrow();
+  expect(() => migrateQuestionValue({ ...input, raw: '{"unknown":9007199254740993}' })).toThrow();
+});
 
 const Icon = () => null;
 const card = (id: string): PluginEntityRef => ({ kind: "card", id });
