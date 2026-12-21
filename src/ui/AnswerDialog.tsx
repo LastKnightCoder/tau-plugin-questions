@@ -176,7 +176,7 @@ export function AnswerDialog({
             value={draftTitle}
             onChange={e => setDraftTitle(e.target.value)}
             onKeyDown={e => {
-              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              if (e.key === "Enter") {
                 e.preventDefault();
                 void confirmTitle();
               }

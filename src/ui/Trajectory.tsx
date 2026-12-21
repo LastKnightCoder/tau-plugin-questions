@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { NotebookPen } from "lucide-react";
 import { useI18n } from "@tau/plugins";
-import { toast } from "@tau/ui";
+import { Input, toast } from "@tau/ui";
 import type { PluginEntityDescription, PluginEntityRef } from "@tau/plugins";
 import { messages } from "../i18n";
 import type { QuestionEvent } from "../data/model";
@@ -118,12 +118,12 @@ export function Trajectory({
       </ol>
       <label className="qs:border-line-1 qs:text-ink-3 qs:focus-within:border-accent qs:mt-2.5 qs:flex qs:h-[34px] qs:cursor-text qs:items-center qs:gap-2 qs:rounded-[10px] qs:border qs:border-dashed qs:px-2.5 qs:focus-within:border-solid qs:focus-within:shadow-[var(--tau-focus-ring)]">
         <NotebookPen className="qs:size-[14px] qs:shrink-0" strokeWidth={1.75} />
-        <input
+        <Input
+          data-unstyled
           value={text}
           disabled={busy}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => {
-            if (e.nativeEvent.isComposing) return;
             if (e.key === "Enter") {
               e.preventDefault();
               void submit();

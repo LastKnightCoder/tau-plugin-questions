@@ -30,7 +30,7 @@ import {
   type PluginLink,
   type PluginPageContext,
 } from "@tau/plugins";
-import { Button, Drawer, IconButton, Loading, Menu, toast, useRetainedValue } from "@tau/ui";
+import { Textarea, Button, Drawer, IconButton, Loading, Menu, toast, useRetainedValue } from "@tau/ui";
 import { useRuntime } from "../runtime";
 import { messages } from "../i18n";
 import { compositionOf, type Composition as Counts, type Question, type QuestionGroup, type QuestionStatus } from "../data/model";
@@ -580,24 +580,27 @@ function ChatRow({
   );
 }
 
+function fitTitleHeight(el: HTMLTextAreaElement) {
+  el.style.height = "0px";
+  el.style.height = `${el.scrollHeight}px`;
+}
+
 /** 标题即改即存：失焦或回车提交，Esc 放弃 */
 function TitleEditor({ question }: { question: Question }) {
   const { t } = useI18n(messages);
   const { data, queryClient } = useRuntime();
   const ref = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState(question.title);
-  useEffect(() => setText(question.title), [question.title]);
+  const [draft, setText] = useState<string | null>(null);
+  const text = draft ?? question.title;
+  if (draft === question.title) setText(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "0px";
-    el.style.height = `${el.scrollHeight}px`;
+    if (ref.current) fitTitleHeight(ref.current);
   }, [text]);
 
   const commit = () => {
     const next = text.trim();
-    if (!next) return setText(question.title);
-    if (next === question.title) return;
+    if (!next || next === question.title) return setText(null);
+    setText(next);
     data
       .renameQuestion(question.id, next)
       .then(() => queryClient.invalidateQueries({ queryKey: ["questions"] }))
@@ -605,22 +608,23 @@ function TitleEditor({ question }: { question: Question }) {
   };
 
   return (
-    <textarea
+    <Textarea
+      data-unstyled
       ref={ref}
       rows={1}
       value={text}
       spellCheck={false}
       aria-label={t("page.title")}
+      onInput={event => fitTitleHeight(event.currentTarget)}
       onChange={e => setText(e.target.value.replace(/\n/g, ""))}
       onBlur={commit}
       onKeyDown={e => {
-        if (e.nativeEvent.isComposing) return;
         if (e.key === "Enter") {
           e.preventDefault();
           e.currentTarget.blur();
         } else if (e.key === "Escape") {
           e.stopPropagation();
-          setText(question.title);
+          setText(null);
           requestAnimationFrame(() => ref.current?.blur());
         }
       }}

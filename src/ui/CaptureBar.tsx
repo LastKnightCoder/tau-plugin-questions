@@ -5,7 +5,7 @@
 import { useState, type Ref } from "react";
 import { Plus } from "lucide-react";
 import { useI18n } from "@tau/plugins";
-import { toast } from "@tau/ui";
+import { Input, toast } from "@tau/ui";
 import { messages } from "../i18n";
 import { matchGroup, parseCapture, type QuestionGroup } from "../data/model";
 import { GroupDot } from "./bits";
@@ -47,13 +47,13 @@ export function CaptureBar({
         className="qs:text-ink-3 qs:group-focus-within/cap:text-accent-text qs:size-[15px] qs:shrink-0"
         strokeWidth={1.75}
       />
-      <input
+      <Input
+        data-unstyled
         ref={inputRef}
         value={text}
         disabled={busy}
         onChange={e => setText(e.target.value)}
         onKeyDown={e => {
-          if (e.nativeEvent.isComposing) return;
           if (e.key === "Enter") {
             e.preventDefault();
             void submit();

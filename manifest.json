@@ -30,10 +30,10 @@
     "materials:read",
     "chats:read"
   ],
-  "version": "0.1.9",
+  "version": "0.1.10",
   "targets": {
     "desktop": {
-      "minAppVersion": "0.77.0"
+      "minAppVersion": "0.78.1"
     }
   }
 }
